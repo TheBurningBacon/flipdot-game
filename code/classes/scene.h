@@ -59,7 +59,6 @@ public:
     }
     void update(Display& screen,unordered_map<string,int> actions,string& scene) override {
         int frame=tick(screen);
-        cout << frame;
 
         
 

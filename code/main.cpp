@@ -44,7 +44,7 @@ extern "C" void app_main(void) {
 
   //init
   bool power_on=true;
-  Display screen(16,9);
+  Display screen(64,36);
   unordered_map<string,int> actions ={
     {"a",0}, //either 0 or 1
     {"b",0},
