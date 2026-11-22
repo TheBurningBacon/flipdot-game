@@ -61,9 +61,39 @@ public:
         int frame=tick(screen);
 
         
-
-        if (actions["b"]) {
-            screen.set_pixel(1,1,true);
-        }
     }
+};
+
+class Platformer : public Scene {
+    private:
+
+    int playerX =0;
+    int playerY =0;
+
+    int levelsize_x =100;
+    int levelsize_y =100;
+
+    vector<vector<string>> level;
+
+    public:
+        void enter_scene(Display& screen) override {
+            screen.fill(tuple<int,int,int>(0,0,0));
+            for (int x=0;x<levelsize_x;x++) {
+                vector<string> row;
+                for (int y=0;y<levelsize_y;y++) {
+                    row.push_back("");
+                }
+                level.push_back(row);
+            }   
+        }
+
+         void update(Display& screen,unordered_map<string,int> actions,string& scene) override {
+            
+            //rendering
+            //order: last-ontop
+            screen.fill(tuple<int,int,int>(0,0,0));
+
+
+         }
+
 };

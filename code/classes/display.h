@@ -2,8 +2,14 @@
 #pragma once
 #include <iostream>
 #include <vector>
+#include <variant>
 
 using namespace std;
+
+using Color = std::variant<
+    std::tuple<int, int, int>,
+    std::tuple<int, int, int, int>
+>;
 
 //Class that saves the grid state and is updated rather than the screen
 //This way we can seperate the game and the actual screen 
@@ -11,7 +17,7 @@ class Display {
 private:
   int size_x;
   int size_y;
-  vector<vector<bool>> grid;//list of collumns(also a list) of bools
+  vector<vector<tuple<int,int,int,int>>> grid;//list of collumns(also a list) of (r,g,b,a)
 public:
   Display(int size_x,int size_y) : size_x(size_x), size_y(size_y) {
 
@@ -20,28 +26,65 @@ public:
     //false == dark side
     //true == brid side
     for (int x=0;x<size_x;x++) {
-      vector<bool> collumn;
+      vector<tuple<int,int,int,int>> collumn;
       for (int y=0;y<size_y;y++) {
-        collumn.push_back(false);
+        collumn.push_back((tuple<int,int,int,int>){0,0,0,255});
       }
       grid.push_back(collumn);
     }
   }
 
 
-  void set_pixel(int x,int y,bool state) {
-    grid[x][y]=state;
+  void set_pixel(int x,int y,Color color) {
+    int size = visit([](const auto& t) {
+      return tuple_size_v<decay_t<decltype(t)>>;
+    }, color);
+    if (size==3) {
+      auto [r,g,b] = get<tuple<int,int,int>>(color);
+      grid[x][y]={r,g,b,255};
+      return;
+    }
+    if (size==4) {
+      auto [s_r,s_g,s_b,s_a] = grid[x][y];
+      auto [n_r,n_g,n_b,n_a] = get<tuple<int,int,int,int>>(color);
+
+      if (s_a+n_a>255) {
+        s_a-=s_a+n_a-255;}
+
+      int f_a=n_a+s_a;
+      int f_r=((s_r*s_a)+(n_r*n_a))/255;
+      int f_g=((s_g*s_a)+(n_g*n_a))/255;
+      int f_b=((s_b*s_a)+(n_b*n_a))/255;
+    }
   }
 
-  void flip_pixel(int x,int y) {
-    grid[x][y]=!grid[x][y];
+
+
+  tuple<int,int,int> get_pixel(int x,int y) {
+    return {get<0>(grid[x][y]),get<1>(grid[x][y]),get<2>(grid[x][y])};
   }
 
-  bool get_pixel(int x,int y) {
+  tuple<int,int,int,int> get_pixel(int x,int y,bool alpha) {
     return grid[x][y];
   }
 
-  void place_shape(int pos_x,int pos_y,vector<vector<int>> shape) {
+  int get_size_x() {
+    return size_x;
+  }
+
+  int get_size_y() {
+    return size_y;
+  }
+
+  void fill(Color color) {
+    for (int x=0;x<size_x;x++) {
+      for (int y=0;y<size_y;y++) {
+        set_pixel(x,y,color);
+      }
+    }
+  }
+
+  void place_shape(int pos_x,int pos_y,vector<vector<Color>> shape) {
     //in shape:
     /*0=dark
     1=bright
@@ -51,30 +94,21 @@ public:
     if (!shape.empty()) {
       for (size_t x=0;x<shape.size();x++) {
         for (size_t y=0;y<shape[0].size();y++) {
-          if (shape[x][y]==1 || shape[x][y]==0) {
-            set_pixel(pos_x+x,pos_y+y,shape[x][y]);
-          }
-          else if (shape[x][y]==2) {
-            flip_pixel(pos_x+x,pos_y+y);
-          }
+          set_pixel(pos_x+x,pos_y+y,shape[x][y]);
+          
         }
       }
     }
   }
 
-  void print(bool grid_lines=false) {
+  void print() {
     //swap the x and y for printing becuase it's printing in rows not collumns
     for (int y=0;y<size_y;y++) {
       for (int x=0;x<size_x;x++) {
-        if (grid[x][y]) {
-          cout << "#";
-        }
-        else {
-          cout << " ";
-        }
-        if (grid_lines) {
-          cout << "|";
-        }
+        auto [r,g,b,a] = grid[x][y];
+        
+        cout << "\033[48;2;" << r << ";" << g << ";" << b << "m" << " " << "\033[0m";
+        
       }
       //end of x-loop
       cout << endl;
