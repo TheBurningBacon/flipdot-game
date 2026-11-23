@@ -6,11 +6,15 @@
 
 using namespace std;
 
+using Color = std::variant<
+    std::tuple<int, int, int>,
+    std::tuple<int, int, int, int>
+>;
 //parrent class scene, each scene will be a different game.
 class Scene {
 private:
     int frame_count=-1;//used for animations
-    vector<tuple<int,int,int,vector<vector<int>>,int,int>> animations;
+    vector<tuple<int,int,int,vector<vector<Color>>,int,int>> animations;
     //start_frame,end_frame,loop_interval,shape,x,y
 public:
     Scene() {}
@@ -35,7 +39,7 @@ public:
         
         return frame_count;
     }
-    void add_animation(int start_frame,int end_frame,int loop_interval,vector<vector<int>> shape,int x,int y) {
+    void add_animation(int start_frame,int end_frame,int loop_interval,vector<vector<Color>> shape,int x,int y) {
         animations.push_back({start_frame,end_frame,loop_interval,shape,x,y});
     }
     virtual void enter_scene(Display& screen) {
@@ -44,7 +48,7 @@ public:
     virtual void update(Display& screen,unordered_map<string,int> actions,string& scene) {
         
         if (actions["a"]) {
-            write_text(screen,"TEST",0,0);
+            screen.write_text("Test",{0,0,0},0,0);
         }
     }
     

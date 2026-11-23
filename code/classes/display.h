@@ -3,6 +3,7 @@
 #include <iostream>
 #include <vector>
 #include <variant>
+#include "text.h"
 
 using namespace std;
 
@@ -34,31 +35,44 @@ public:
     }
   }
 
-
-  void set_pixel(int x,int y,Color color) {
+  tuple<int,int,int,int> normalize_color(Color color) {
     int size = visit([](const auto& t) {
       return tuple_size_v<decay_t<decltype(t)>>;
     }, color);
     if (size==3) {
       auto [r,g,b] = get<tuple<int,int,int>>(color);
-      grid[x][y]={r,g,b,255};
-      return;
+      return {r,g,b,255};
     }
-    if (size==4) {
-      auto [s_r,s_g,s_b,s_a] = grid[x][y];
-      auto [n_r,n_g,n_b,n_a] = get<tuple<int,int,int,int>>(color);
-
-      if (s_a+n_a>255) {
-        s_a-=s_a+n_a-255;}
-
-      int f_a=n_a+s_a;
-      int f_r=((s_r*s_a)+(n_r*n_a))/255;
-      int f_g=((s_g*s_a)+(n_g*n_a))/255;
-      int f_b=((s_b*s_a)+(n_b*n_a))/255;
+    else {
+      return get<tuple<int,int,int,int>>(color);
     }
   }
 
 
+  void set_pixel(int x,int y,tuple<int,int,int> color) {
+    Color a=color;
+    set_pixel(x,y,a);
+  }
+  void set_pixel(int x,int y,tuple<int,int,int,int> color) {
+    Color a=color;
+    set_pixel(x,y,a);
+  }
+
+  void set_pixel(int x,int y,Color color) {
+    
+    auto [s_r,s_g,s_b,s_a] = grid[x][y];
+    auto [n_r,n_g,n_b,n_a] = normalize_color(color);
+
+    if (s_a+n_a>255) {
+      s_a-=s_a+n_a-255;}
+
+    int f_a=n_a+s_a;
+    int f_r=((s_r*s_a)+(n_r*n_a))/255;
+    int f_g=((s_g*s_a)+(n_g*n_a))/255;
+    int f_b=((s_b*s_a)+(n_b*n_a))/255;
+    
+    grid[x][y]={f_r,f_g,f_b,f_a};
+  }
 
   tuple<int,int,int> get_pixel(int x,int y) {
     return {get<0>(grid[x][y]),get<1>(grid[x][y]),get<2>(grid[x][y])};
@@ -76,6 +90,15 @@ public:
     return size_y;
   }
 
+  void fill(tuple<int,int,int> color) {
+    Color a=color;
+    fill(a);
+  }
+  void fill(tuple<int,int,int,int> color) {
+    Color a=color;
+    fill(a);
+  }
+
   void fill(Color color) {
     for (int x=0;x<size_x;x++) {
       for (int y=0;y<size_y;y++) {
@@ -84,13 +107,18 @@ public:
     }
   }
 
+  void place_shape(int pos_x,int pos_y,vector<vector<tuple<int,int,int>>> shape) {
+    vector<vector<Color>> a=shape;
+    set_pixel(x,y,a);
+  }
+  void set_pixel(int x,int y,tuple<int,int,int,int> color) {
+    Color a=color;
+    set_pixel(x,y,a);
+  }
+
+  
   void place_shape(int pos_x,int pos_y,vector<vector<Color>> shape) {
-    //in shape:
-    /*0=dark
-    1=bright
-    2=flip
-    -1=no change
-    */
+    
     if (!shape.empty()) {
       for (size_t x=0;x<shape.size();x++) {
         for (size_t y=0;y<shape[0].size();y++) {
@@ -98,6 +126,15 @@ public:
           
         }
       }
+    }
+  }
+
+  void write_text(string text,Color color,int pos_x,int pos_y) {
+    int count=0;
+    for (char c: text) {
+      vector<vector<Color>> letter = convert_letter(get_letter(c),normalize_color(color));
+      place_shape(pos_x,pos_y+(4*count),letter);
+      count++;
     }
   }
 

@@ -1,13 +1,17 @@
 //text.h
 #pragma once
 #include <vector>
-#include "classes/display.h"
 
 using namespace std;
 
+using Color = std::variant<
+    std::tuple<int, int, int>,
+    std::tuple<int, int, int, int>
+>;
 
 vector<vector<int>> get_letter(char c) {
     //3x5
+    //returns binary pixels
     if (c=='A') {
         /*
          # 
@@ -111,11 +115,15 @@ vector<vector<int>> get_letter(char c) {
     return {};
 }
 
-void write_text(Display& screen,string text,int x,int y) {
-    int count=0;
-    for (char c:text) {
-        screen.place_shape(x+(4*count),y,get_letter(c));
-        count++;
+vector<vector<Color>> convert_letter(vector<vector<int>> letter,Color color) {
+    vector<vector<Color>> new_letter;
+    for (int x=0;x<(int)letter.size();x++) {
+        vector<Color> row;
+        for (int y=0; y<(int)letter[x].size();y++) {
+            if (letter[x][y]==0) {
+                row.push_back(tuple<int,int,int,int>(0,0,0,0));
+            }
+        }
+        new_letter.push_back(row);
     }
 }
-
