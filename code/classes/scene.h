@@ -33,6 +33,7 @@ public:
                 animations.pop_back();
             } else {
                 ++i;
+                
             }
         }
 
