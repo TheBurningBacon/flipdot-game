@@ -6,10 +6,6 @@
 
 using namespace std;
 
-using Color = std::variant<
-    std::tuple<int, int, int>,
-    std::tuple<int, int, int, int>
->;
 //parrent class scene, each scene will be a different game.
 class Scene {
 private:
@@ -59,8 +55,8 @@ public:
 class MainMenu : public Scene {
 public:
     void enter_scene(Display& screen) override {
-        write_text(screen,"A",7,4);
-        add_animation(0,-1,10,{{2,2,2,2,2,2},{2,2,2,2,2,2},{2,2,2,2,2,2},{2,2,2,2,2,2},{2,2,2,2,2,2}},6,3);
+        screen.write_text("A",{255,255,255,255},7,4);
+        add_animation(0,-1,10,convert_array({{1,1,1,1,1,1},{1,1,1,1,1,1},{1,1,1,1,1,1},{1,1,1,1,1,1},{1,1,1,1,1,1}},{0,0,0,255}),6,3);
     }
     void update(Display& screen,unordered_map<string,int> actions,string& scene) override {
         int frame=tick(screen);

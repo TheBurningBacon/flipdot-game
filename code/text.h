@@ -1,13 +1,11 @@
 //text.h
 #pragma once
+#include <tuple>
 #include <vector>
 
 using namespace std;
 
-using Color = std::variant<
-    std::tuple<int, int, int>,
-    std::tuple<int, int, int, int>
->;
+using Color = std::tuple<int, int, int, int>;
 
 vector<vector<int>> get_letter(char c) {
     //3x5
@@ -115,15 +113,4 @@ vector<vector<int>> get_letter(char c) {
     return {};
 }
 
-vector<vector<Color>> convert_letter(vector<vector<int>> letter,Color color) {
-    vector<vector<Color>> new_letter;
-    for (int x=0;x<(int)letter.size();x++) {
-        vector<Color> row;
-        for (int y=0; y<(int)letter[x].size();y++) {
-            if (letter[x][y]==0) {
-                row.push_back(tuple<int,int,int,int>(0,0,0,0));
-            }
-        }
-        new_letter.push_back(row);
-    }
-}
+

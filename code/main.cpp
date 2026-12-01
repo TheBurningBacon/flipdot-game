@@ -73,7 +73,7 @@ extern "C" void app_main(void) {
     scenes[scene]->update(screen,actions,scene);
     
     //vTaskDelay(pdMS_TO_TICKS(1000));
-    screen.print(true);
+    screen.print();
     debug_inputs(actions);
   }
   

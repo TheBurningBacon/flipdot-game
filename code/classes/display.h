@@ -1,16 +1,28 @@
 //display.h
 #pragma once
 #include <iostream>
+#include <tuple>
 #include <vector>
-#include <variant>
-#include "text.h"
+#include "../text.h"
 
 using namespace std;
 
-using Color = std::variant<
-    std::tuple<int, int, int>,
-    std::tuple<int, int, int, int>
->;
+vector<vector<Color>> convert_array(vector<vector<int>> letter,Color color) {
+    vector<vector<Color>> new_letter;
+    for (int x=0;x<(int)letter.size();x++) {
+        vector<Color> row;
+        for (int y=0; y<(int)letter[x].size();y++) {
+            if (letter[x][y]==0) {
+                row.push_back(tuple<int,int,int,int>(0,0,0,0));
+            }
+            else {
+              row.push_back(color);
+            }
+        }
+        new_letter.push_back(row);
+    }
+    return new_letter;
+}
 
 //Class that saves the grid state and is updated rather than the screen
 //This way we can seperate the game and the actual screen 
@@ -35,33 +47,15 @@ public:
     }
   }
 
-  tuple<int,int,int,int> normalize_color(Color color) {
-    int size = visit([](const auto& t) {
-      return tuple_size_v<decay_t<decltype(t)>>;
-    }, color);
-    if (size==3) {
-      auto [r,g,b] = get<tuple<int,int,int>>(color);
-      return {r,g,b,255};
-    }
-    else {
-      return get<tuple<int,int,int,int>>(color);
-    }
-  }
-
-
   void set_pixel(int x,int y,tuple<int,int,int> color) {
-    Color a=color;
-    set_pixel(x,y,a);
-  }
-  void set_pixel(int x,int y,tuple<int,int,int,int> color) {
-    Color a=color;
-    set_pixel(x,y,a);
+    auto [r,g,b] = color;
+    set_pixel(x,y,Color{r,g,b,255});
   }
 
   void set_pixel(int x,int y,Color color) {
     
     auto [s_r,s_g,s_b,s_a] = grid[x][y];
-    auto [n_r,n_g,n_b,n_a] = normalize_color(color);
+    auto [n_r,n_g,n_b,n_a] = color;
 
     if (s_a+n_a>255) {
       s_a-=s_a+n_a-255;}
@@ -91,12 +85,8 @@ public:
   }
 
   void fill(tuple<int,int,int> color) {
-    Color a=color;
-    fill(a);
-  }
-  void fill(tuple<int,int,int,int> color) {
-    Color a=color;
-    fill(a);
+    auto [r,g,b] = color;
+    fill(Color{r,g,b,255});
   }
 
   void fill(Color color) {
@@ -108,12 +98,11 @@ public:
   }
 
   void place_shape(int pos_x,int pos_y,vector<vector<tuple<int,int,int>>> shape) {
-    vector<vector<Color>> a=shape;
-    set_pixel(x,y,a);
-  }
-  void set_pixel(int x,int y,tuple<int,int,int,int> color) {
-    Color a=color;
-    set_pixel(x,y,a);
+    for (size_t x=0;x<shape.size();x++) {
+      for (size_t y=0;y<shape[x].size();y++) {
+        set_pixel(pos_x+x,pos_y+y,shape[x][y]);
+      }
+    }
   }
 
   
@@ -132,10 +121,15 @@ public:
   void write_text(string text,Color color,int pos_x,int pos_y) {
     int count=0;
     for (char c: text) {
-      vector<vector<Color>> letter = convert_letter(get_letter(c),normalize_color(color));
+      vector<vector<Color>> letter = convert_array(get_letter(c),color);
       place_shape(pos_x,pos_y+(4*count),letter);
       count++;
     }
+  }
+
+  void write_text(string text,tuple<int,int,int> color,int pos_x,int pos_y) {
+    auto [r,g,b] = color;
+    write_text(text,Color{r,g,b,255},pos_x,pos_y);
   }
 
   void print() {
