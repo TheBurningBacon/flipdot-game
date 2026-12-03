@@ -9,6 +9,9 @@
 #include "classes/scene.h"
 #include "classes/display.h"
 
+//run the code in terminal
+//cd "/workspaces/flipdot-game/code/" && g++ main.cpp -o main && "/workspaces/flipdot-game/code/"main
+
 using namespace std;
 
 void debug_inputs(unordered_map<string,int>& actions) {

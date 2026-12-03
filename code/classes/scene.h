@@ -55,8 +55,10 @@ public:
 class MainMenu : public Scene {
 public:
     void enter_scene(Display& screen) override {
+        screen.fill({0,0,0,255});
         screen.write_text("A",{255,255,255,255},7,4);
-        add_animation(0,-1,10,convert_array({{1,1,1,1,1,1},{1,1,1,1,1,1},{1,1,1,1,1,1},{1,1,1,1,1,1},{1,1,1,1,1,1}},{0,0,0,255}),6,3);
+        screen.draw_circle(10,10,5,{255,0,0,255});
+        //add_animation(0,-1,10,convert_array({{1,1,1,1,1,1},{1,1,1,1,1,1},{1,1,1,1,1,1},{1,1,1,1,1,1},{1,1,1,1,1,1}},{0,0,0,255}),6,3);
     }
     void update(Display& screen,unordered_map<string,int> actions,string& scene) override {
         int frame=tick(screen);
